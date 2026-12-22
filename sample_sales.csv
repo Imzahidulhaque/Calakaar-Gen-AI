@@ -1,0 +1,13 @@
+order_date,product,region,customer_id,units,revenue
+2025-01-05,Consulting,West,C001,2,1200
+2025-01-18,Design,East,C002,3,900
+2025-02-02,Software,West,C003,4,2400
+2025-02-21,Design,North,C001,2,600
+2025-03-08,Consulting,East,C004,1,700
+2025-03-17,Software,South,C005,2,1200
+2025-04-04,Design,West,C006,4,1200
+2025-04-19,Consulting,North,C002,2,1400
+2025-05-03,Software,East,C007,3,1800
+2025-05-22,Consulting,South,C008,1,800
+2025-06-11,Design,North,C009,3,900
+2025-06-26,Software,West,C003,5,3000
