@@ -8,6 +8,13 @@ from utils.data import get_active_data
 
 data, source_name = get_active_data()
 
+st.caption("Draft a repeatable rule and export it for review.")
+st.warning(
+    "Draft only: this prototype does not schedule workflows, send messages, or "
+    "change business records.",
+    title="No actions will be executed",
+)
+
 workflow_name = st.text_input("Workflow name", "Weekly sales review")
 trigger = st.selectbox(
     "Trigger",

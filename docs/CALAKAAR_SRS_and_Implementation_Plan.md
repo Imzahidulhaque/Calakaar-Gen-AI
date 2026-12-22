@@ -24,6 +24,13 @@ The product should build intelligence before expanding the ecosystem. The first 
 
 An owner or manager at a small business who needs practical answers from spreadsheets and may not know how to use a BI tool.
 
+### Initial pilot hypothesis (not yet validated)
+
+- **Segment:** Retail / e-commerce businesses.
+- **First question:** “Which products or categories drive revenue?”
+- **Reason for testing this first:** The current sample dataset contains product, region, units, and revenue fields, so it can support a narrow demonstration of revenue contribution.
+- **Validation status:** This is a founder-selected hypothesis, not evidence of market demand or product-market fit. Interviews must establish how often owners need this answer, what data they use, what decisions it changes, and whether they would pilot or pay for a reliable solution.
+
 ### MVP use cases
 
 1. Create or complete a business profile and goals.
@@ -180,14 +187,14 @@ Inspected the project entry point, all six current page modules, the shared data
 
 1. **No persistent business domain:** Active data and source name live in Streamlit session state; there is no Business DNA, database model, business workspace, membership, or durable import history.
 2. **No authentication or tenant boundary:** No user identity, authorization, roles, or business-level data isolation is present. The prototype must not be treated as safe for multiple customers or sensitive business data.
-3. **Import is not a review-and-confirm workflow:** The Dashboard stores uploaded data directly in session state after parsing. There is no quality report, duplicate review, correction UI, import transaction, or rollback model.
+3. **Import is only a session-level review-and-confirm workflow:** The Dashboard previews CSV contents and replaces the active session dataset only after confirmation. There is no explicit field mapping, comprehensive quality report, correction UI, durable import history, or rollback model.
 4. **Analytics are heuristic:** Measure/category/date columns are selected by name/type heuristics. The app has no explicit metric dictionary, currency/unit confirmation, or validated expense model.
-5. **Generative AI page is not connected to an AI model:** The page constructs a deterministic text template. In that template, `top_value` is the highest category total when categories exist, but the prose describes it as the dataset's total measure. This can misstate the overall total and should be corrected when the page is next changed.
+5. **Ask CALAKAAR is not connected to an AI model:** It currently calculates a focused product/category comparison deterministically and shows the leading group, its recorded value, and share of the total. It does not yet support general questions, broader metric definitions, or AI explanations.
 6. **Research and creative pages are not research/model services:** Their outputs are static prompts/templates and do not establish external evidence or model-generated content.
 7. **Automation is export-only:** It previews and downloads JSON; it does not schedule, execute, obtain approvals, or record outcomes. This is appropriate to keep as a preview, but must not be represented as active automation.
 8. **No evidence lineage or report history:** Results are not persisted with source, filters, calculation details, or decision outcomes.
-9. **Dependency reproducibility gap:** `requirements.txt` lists only Streamlit while application modules directly import pandas. Declare direct runtime dependencies explicitly and pin/resolve compatible versions before relying on clean-environment installation.
-10. **Engineering baseline is thin:** No test suite, README, or Git repository/checkpoint was found in the inspected project root. Add a Git checkpoint before implementation; do not overwrite the current working app.
+9. **Dependency reproducibility:** Direct runtime dependencies are pinned in `requirements.txt`; a fresh Python 3.13 environment installed them successfully and passed `pip check`.
+10. **Engineering baseline:** A Git checkpoint, setup README, and focused data utility tests are now present. Expand test coverage with each new import and analytics behavior.
 
 ### Audit boundaries
 
@@ -205,11 +212,13 @@ Work in dependency order. A phase is complete only when its exit check passes; c
 - Declare directly imported dependencies explicitly; verify a clean environment can launch the current app.
 - Add focused tests for current shared data parsing and known sample-data totals.
 
+**Progress:** The Git checkpoint, README, pinned dependencies, and focused data tests are in place. A fresh Python 3.13 environment installed the dependencies, passed the tests and `pip check`, and launched the app successfully.
+
 **Exit:** Existing pages still run from a clean setup; baseline is recoverable and tests pass.
 
 ### Phase 1 — Business Brain foundation
 
-- Confirm first pilot industry, first users, key question, accepted dataset shape, and provisional data-retention/security expectations.
+- Validate or revise the selected retail/e-commerce pilot hypothesis with business-owner interviews; confirm the recurring question, representative dataset shape, and provisional data-retention/security expectations.
 - Define Business DNA fields and metric definitions with a pilot owner.
 - Add a small persistence/repository layer and business profile flow, beginning with a single local workspace if appropriate.
 - Keep authorization behind a clear boundary so multi-user authentication can be added without trusting UI state.
@@ -266,15 +275,15 @@ Only after the Business Brain workflow is reliable and used repeatedly: research
 | Model/API cost or outage | Usage budgets, timeouts, provider boundary, explicit failure behavior |
 | Scope expansion | One pilot industry and recurring customer problem before adding engines |
 | Data retention and deletion obligations | Decide policy and deployment controls before accepting customer data |
-| First pilot industry | Founder decision informed by owner interviews; not determined by the sample CSV |
+| Retail/e-commerce pilot fit | Validate the selected segment and question in owner interviews; the sample CSV is only a demo fixture |
 | Currency and units | Confirm per business/import; do not assume the sample data's currency |
 | Database and hosting | Choose when persistence, team access, and pilot deployment needs are known |
 | Performance and file limits | Set measurable targets from representative pilot data before production sizing |
 
 ## 10. Immediate next actions
 
-1. Create a Git checkpoint of the current app.
-2. Interview business owners and choose one pilot segment and recurring question.
+1. **Done:** Create a Git checkpoint of the current app (`948b113`).
+2. Interview retail/e-commerce business owners to validate or revise the selected segment and product-revenue question; use [the pilot discovery guide](./pilot_discovery_guide.md).
 3. Fix the current brief's incorrect total wording before relying on or demoing that output.
 4. Add clean setup instructions, direct dependencies, and a small test baseline.
 5. Implement the review-confirm CSV import and deterministic metrics before connecting an AI model.

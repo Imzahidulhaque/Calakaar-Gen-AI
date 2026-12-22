@@ -7,6 +7,8 @@ data, source_name = get_active_data()
 measure = preferred_measure(data)
 category = preferred_category(data)
 
+st.caption("Filter the current dataset to compare product, category, and region totals.")
+
 if measure is None:
     st.warning("Add a CSV containing at least one numeric field.")
     st.stop()
@@ -32,7 +34,7 @@ with st.container(horizontal=True):
 if category and category_filter and category_filter != "All":
     filtered = filtered[filtered[category].astype(str) == category_filter]
 
-st.caption(f"Source: {source_name}")
+st.caption(f"Source: {source_name} · Values use the source's units.")
 st.metric(
     f"Filtered {measure}",
     f"{filtered[measure].sum():,.2f}".removesuffix(".00"),
@@ -48,7 +50,7 @@ if category:
     with st.card("Performance breakdown", icon=":material/bar_chart:"):
         st.echarts_chart(
             {
-                "tooltip": {"trigger": "axis", "valueFormatter": "dollar"},
+                "tooltip": {"trigger": "axis"},
                 "dataset": {"source": grouped},
                 "xAxis": {"type": "category"},
                 "yAxis": {"type": "value", "name": measure},

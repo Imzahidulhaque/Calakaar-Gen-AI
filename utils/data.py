@@ -1,4 +1,5 @@
-from io import BytesIO
+import csv
+from io import BytesIO, StringIO
 from pathlib import Path
 
 import pandas as pd
@@ -13,11 +14,20 @@ def read_csv_file(contents: bytes) -> pd.DataFrame:
     if data.empty:
         raise ValueError("The CSV has headers but no data rows.")
 
-    data.columns = [str(column).strip() for column in data.columns]
-    if any(not column for column in data.columns):
+    header = next(
+        (row for row in csv.reader(StringIO(contents.decode("utf-8-sig"))) if row),
+        [],
+    )
+    if len(data.columns) != len(header):
+        raise ValueError("The CSV header could not be interpreted consistently.")
+
+    columns = [column.strip() for column in header]
+    if any(not column for column in columns):
         raise ValueError("Every column must have a name.")
-    if data.columns.duplicated().any():
+    if len(set(columns)) != len(columns):
         raise ValueError("Column names must be unique.")
+
+    data.columns = columns
     return data
 
 
@@ -77,10 +87,5 @@ def preferred_category(data: pd.DataFrame) -> str | None:
     return candidates[0] if candidates else None
 
 
-def format_total(value: float, measure: str) -> str:
-    if any(
-        keyword in measure.lower()
-        for keyword in ("revenue", "sales", "amount", "profit")
-    ):
-        return f"${value:,.2f}".removesuffix(".00")
+def format_total(value: float) -> str:
     return f"{value:,.2f}".removesuffix(".00")

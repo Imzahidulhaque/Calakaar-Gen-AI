@@ -7,6 +7,11 @@ data, source_name = get_active_data()
 measure = preferred_measure(data)
 category = preferred_category(data)
 
+st.caption(
+    "Strategy prompts are starting points to validate with customer and market evidence."
+)
+st.badge("Exploratory preview", icon=":material/science:", color="blue")
+
 if measure is None:
     st.warning("Add a CSV containing at least one numeric field.")
     st.stop()
@@ -23,14 +28,14 @@ col1, col2 = st.columns(2)
 with col1.card("Growth opportunities", icon=":material/trending_up:"):
     if summary is not None:
         for name in summary.head(3).index:
-            st.checkbox(f"Invest in {name}", key=f"opportunity_{name}")
+            st.checkbox(f"Explore {name}", key=f"opportunity_{name}")
     else:
         st.write("Upload category data to identify opportunities.")
 
 with col2.card("Risk watchlist", icon=":material/error:"):
-    st.checkbox("Low-volume segments", key="risk_volume")
-    st.checkbox("Data completeness", key="risk_data")
-    st.checkbox("Category concentration", key="risk_concentration")
+    st.checkbox("Review low-volume segments", key="risk_volume")
+    st.checkbox("Review data completeness", key="risk_data")
+    st.checkbox("Review category concentration", key="risk_concentration")
 
 with st.card("Prioritized action plan", icon=":material/checklist:"):
     st.write(
