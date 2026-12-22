@@ -1,18 +1,41 @@
 import pandas as pd
 import streamlit as st
 
-from utils.data import format_total, get_active_data, preferred_category, preferred_measure
+from components.ui import page_header
+from services.gemini import (
+    DEFAULT_GEMINI_MODEL,
+    GeminiServiceError,
+    explain_calculation,
+)
+from utils.config import get_setting
+from utils.data import (
+    detect_date_column,
+    format_total,
+    get_active_data,
+    preferred_category,
+    preferred_measure,
+)
 
+
+page_header(
+    "Central intelligence",
+    "Ask CALAKAAR",
+    "Get a focused, evidence-linked comparison from the selected dataset.",
+    ":material/chat:",
+)
 
 data, source_name = get_active_data()
 numeric_columns = data.select_dtypes(include="number").columns.tolist()
 category = preferred_category(data)
+date_column = detect_date_column(data)
+gemini_api_key = get_setting("GEMINI_API_KEY")
+gemini_model = get_setting("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)
 
 st.caption(
-    "A focused answer from the selected data. This prototype uses deterministic "
-    "calculations and does not call an AI model."
+    "CALAKAAR calculates the result from your data. You can optionally ask "
+    "Gemini to explain that verified result."
 )
-st.markdown("Ask which products or categories contribute most to a numeric measure.")
+st.markdown("Compare product or category contributions to a numeric measure.")
 
 if not numeric_columns:
     st.warning(
@@ -33,6 +56,7 @@ with st.form("ask_calakaar_form", border=False):
         "Ask a question",
         value="Which products or categories contribute most?",
         key="ask_question",
+        max_chars=300,
         help="For now, Ask CALAKAAR answers product/category contribution questions.",
     )
     submitted = st.form_submit_button(
@@ -44,6 +68,7 @@ with st.form("ask_calakaar_form", border=False):
 if submitted:
     st.session_state.pop("ask_result", None)
     st.session_state.pop("ask_error", None)
+    st.session_state.pop("gemini_explanation", None)
     product_question = any(
         term in question.lower()
         for term in ("product", "category", "categories", "item", "sku")
@@ -76,11 +101,21 @@ if submitted:
             leader = grouped.index[0]
             leader_name = "Unspecified" if pd.isna(leader) else str(leader)
             leader_value = float(grouped.iloc[0])
+            period = None
+            if date_column:
+                date_values = data[date_column].dropna()
+                if not date_values.empty:
+                    period = (
+                        f"{date_values.min().date().isoformat()} to "
+                        f"{date_values.max().date().isoformat()}"
+                    )
             st.session_state["ask_result"] = {
                 "question": question,
                 "category": category,
                 "measure": measure,
                 "source": source_name,
+                "row_count": len(data),
+                "period": period,
                 "revision": st.session_state.get("dataset_revision", 0),
                 "leader": leader_name,
                 "leader_value": leader_value,
@@ -104,7 +139,10 @@ if result is not None:
         with st.card(
             "Calculated answer",
             icon=":material/insights:",
-            caption=f"Based on {result['source']}",
+            caption=(
+                f"Based on {result['source']} · {result['row_count']:,} rows"
+                + (f" · {result['period']}" if result["period"] else "")
+            ),
         ):
             st.caption(f"Question: {result['question']}")
             st.markdown(
@@ -146,3 +184,82 @@ if result is not None:
                 "in source units. Currency is not inferred, and this result "
                 "does not establish profit or explain causation."
             )
+
+        with st.expander(
+            "AI explanation (optional)",
+            icon=":material/auto_awesome:",
+        ):
+            st.caption(
+                f"Google Gemini · {gemini_model}. The question and aggregated "
+                "category totals are sent to Google only when you request an "
+                "explanation; raw CSV rows are not sent."
+            )
+            if not gemini_api_key:
+                st.info(
+                    "Gemini is not configured. Add GEMINI_API_KEY to "
+                    ".streamlit/secrets.toml or the deployment secrets."
+                )
+            else:
+                consent = st.checkbox(
+                    "Send my question and these aggregate results to Google "
+                    "Gemini for an explanation.",
+                    key="gemini_explanation_consent",
+                )
+                if st.button(
+                    "Explain with Gemini",
+                    icon=":material/auto_awesome:",
+                    disabled=not consent,
+                    key="generate_gemini_explanation",
+                ):
+                    ranked_categories = [
+                        {
+                            "category": (
+                                "Unspecified"
+                                if pd.isna(row[result["category"]])
+                                else str(row[result["category"]])
+                            ),
+                            "value": float(row["Recorded value"]),
+                        }
+                        for _, row in result["ranked"].iterrows()
+                    ]
+                    calculation = {
+                        "measure": result["measure"],
+                        "category": result["category"],
+                        "leading_category": result["leader"],
+                        "leading_value": result["leader_value"],
+                        "total": result["total"],
+                        "row_count": result["row_count"],
+                        "date_range": result["period"],
+                        "top_categories": ranked_categories,
+                    }
+                    try:
+                        with st.spinner("Asking Gemini to explain the result..."):
+                            explanation = explain_calculation(
+                                gemini_api_key,
+                                result["question"],
+                                calculation,
+                                model=gemini_model,
+                            )
+                    except GeminiServiceError as error:
+                        st.session_state.pop("gemini_explanation", None)
+                        st.error(str(error))
+                    else:
+                        st.session_state["gemini_explanation"] = {
+                            "text": explanation,
+                            "revision": result["revision"],
+                            "measure": result["measure"],
+                            "question": result["question"],
+                        }
+
+                explanation = st.session_state.get("gemini_explanation")
+                if (
+                    explanation is not None
+                    and explanation["revision"] == result["revision"]
+                    and explanation["measure"] == result["measure"]
+                    and explanation["question"] == result["question"]
+                ):
+                    st.markdown(explanation["text"])
+                    st.caption(
+                        "AI-generated explanation of the calculation above. "
+                        "Verify important decisions against your source data."
+                    )

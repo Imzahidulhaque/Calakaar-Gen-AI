@@ -1,0 +1,76 @@
+[data-testid="stMainBlockContainer"] {
+    max-width: 1440px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+[data-testid="stSidebar"] {
+    border-right: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    line-height: 1.45;
+}
+
+h1,
+h2,
+h3 {
+    letter-spacing: -0.035em;
+}
+
+[data-testid="stMetric"] {
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 0.9rem;
+    background: var(--secondary-background-color);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.035);
+}
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 0.9rem;
+}
+
+[data-testid="stAlert"],
+[data-testid="stForm"] {
+    border-radius: 0.9rem;
+}
+
+div.stButton > button,
+div.stDownloadButton > button,
+div.stFormSubmitButton > button {
+    border-radius: 0.7rem;
+    font-weight: 600;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+div.stButton > button:hover,
+div.stDownloadButton > button:hover,
+div.stFormSubmitButton > button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.12);
+}
+
+@media (max-width: 768px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 1.25rem 1rem 2rem;
+    }
+
+    h1 {
+        font-size: 1.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    div.stButton > button,
+    div.stDownloadButton > button,
+    div.stFormSubmitButton > button {
+        transition: none;
+    }
+
+    div.stButton > button:hover,
+    div.stDownloadButton > button:hover,
+    div.stFormSubmitButton > button:hover {
+        transform: none;
+    }
+}

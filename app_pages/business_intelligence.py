@@ -1,13 +1,19 @@
 import streamlit as st
 
+from components.ui import page_header
 from utils.data import get_active_data, preferred_category, preferred_measure
 
+
+page_header(
+    "Business intelligence",
+    "Performance analysis",
+    "Filter the selected dataset and compare recorded results.",
+    ":material/analytics:",
+)
 
 data, source_name = get_active_data()
 measure = preferred_measure(data)
 category = preferred_category(data)
-
-st.caption("Filter the current dataset to compare product, category, and region totals.")
 
 if measure is None:
     st.warning("Add a CSV containing at least one numeric field.")
@@ -20,13 +26,27 @@ with st.container(horizontal=True):
         if "region" in str(column).lower() or "market" in str(column).lower()
     ]
     if region_columns:
-        region = st.selectbox("Region", ["All"] + sorted(data[region_columns[0]].dropna().astype(str).unique()), key="bi_region")
-        filtered = data.copy() if region == "All" else data[data[region_columns[0]].astype(str) == region]
+        region = st.selectbox(
+            "Region",
+            ["All"]
+            + sorted(data[region_columns[0]].dropna().astype(str).unique()),
+            key="bi_region",
+        )
+        filtered = (
+            data.copy()
+            if region == "All"
+            else data[data[region_columns[0]].astype(str) == region]
+        )
     else:
         filtered = data.copy()
     category_filter = st.pills(
         "Category",
-        ["All"] + (sorted(filtered[category].dropna().astype(str).unique()) if category else []),
+        ["All"]
+        + (
+            sorted(filtered[category].dropna().astype(str).unique())
+            if category
+            else []
+        ),
         default="All",
         key="bi_category",
     )

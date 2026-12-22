@@ -1,6 +1,7 @@
 import pandas as pd
 import streamlit as st
 
+from components.ui import page_header
 from utils.data import (
     SAMPLE_FILE,
     detect_date_column,
@@ -12,14 +13,29 @@ from utils.data import (
 )
 
 
+page_header(
+    "Business overview",
+    "Command Centre",
+    "Understand the selected data, then choose a useful next step.",
+    ":material/dashboard:",
+)
+
 with st.container(horizontal=True, vertical_alignment="center"):
     with st.container():
         st.markdown("#### Your business, at a glance")
-        st.caption("Start with the numbers you have. Find the next question worth asking.")
+        st.caption(
+            "Start with the numbers you have. Find the next question worth asking."
+        )
     st.page_link(
         "app_pages/generative_ai.py",
         label="Ask CALAKAAR",
         icon=":material/chat:",
+        width="content",
+    )
+    st.page_link(
+        "app_pages/business_intelligence.py",
+        label="Explore performance",
+        icon=":material/analytics:",
         width="content",
     )
 

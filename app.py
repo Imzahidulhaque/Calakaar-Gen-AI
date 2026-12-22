@@ -1,41 +1,53 @@
 import streamlit as st
 
+from components.ui import load_styles
 
 st.set_page_config(
     page_title="CALAKAAR Gen AI",
     page_icon=":material/insights:",
     layout="wide",
+    initial_sidebar_state="collapsed",
+    menu_items={
+        "About": "CALAKAAR Gen AI — Generative Intelligence for Business.",
+    },
 )
 
 page = st.navigation(
     {
-        "": [
+        "OVERVIEW": [
             st.Page(
                 "app_pages/dashboard.py",
-                title="Command Centre",
+                title="Home",
                 icon=":material/dashboard:",
                 url_path="dashboard",
                 default=True,
-                help="See the current dataset, its key numbers, and the next useful action.",
+                help="Review the selected dataset and open an analysis.",
+            ),
+            st.Page(
+                "app_pages/reports.py",
+                title="Reports",
+                icon=":material/description:",
+                url_path="reports",
+                help="Generate and download a report from the selected dataset.",
             ),
         ],
-        "Business brain": [
+        "BUSINESS INTELLIGENCE": [
             st.Page(
                 "app_pages/business_intelligence.py",
-                title="Sales intelligence",
+                title="Business Intelligence",
                 icon=":material/analytics:",
                 url_path="business-intelligence",
-                help="Filter sales data and compare product, category, and region totals.",
+                help="Filter the current dataset and compare recorded totals.",
             ),
             st.Page(
                 "app_pages/generative_ai.py",
-                title="Ask CALAKAAR",
+                title="Central AI Intelligence",
                 icon=":material/chat:",
                 url_path="generative-ai",
-                help="Explore a focused, evidence-linked answer from the current dataset.",
+                help="Ask a supported question about the current dataset.",
             ),
         ],
-        "Growth": [
+        "GROWTH": [
             st.Page(
                 "app_pages/research_strategy.py",
                 title="Research & strategy",
@@ -45,33 +57,85 @@ page = st.navigation(
             ),
             st.Page(
                 "app_pages/creative_intelligence.py",
-                title="Growth studio",
+                title="Creative Intelligence",
                 icon=":material/campaign:",
                 url_path="creative-intelligence",
-                help="Draft a campaign concept from your audience, goal, and selected channels.",
+                help="Create a first-draft campaign concept.",
             ),
         ],
-        "Operations": [
+        "OPERATIONS": [
             st.Page(
                 "app_pages/business_automation.py",
-                title="Automations",
+                title="Business Automation",
                 icon=":material/smart_toy:",
                 url_path="business-automation",
-                help="Draft and export a workflow rule; this prototype does not execute it.",
+                help="Draft and export a workflow rule for review.",
             ),
         ],
     },
-    position="sidebar",
+    position="hidden",
 )
 
+load_styles()
+
 with st.sidebar:
-    st.title("CALAKAAR")
-    st.caption("BUSINESS INTELLIGENCE")
+    st.markdown("## CALAKAAR")
+    st.caption("GENERATIVE INTELLIGENCE FOR BUSINESS")
+    st.divider()
+    st.caption("WORKSPACE")
+    st.page_link(
+        "app_pages/dashboard.py",
+        label="Home",
+        icon=":material/dashboard:",
+        width="stretch",
+    )
+    st.page_link(
+        "app_pages/reports.py",
+        label="Reports",
+        icon=":material/description:",
+        width="stretch",
+    )
+    st.caption("INTELLIGENCE")
+    st.page_link(
+        "app_pages/business_intelligence.py",
+        label="Business Intelligence",
+        icon=":material/analytics:",
+        width="stretch",
+    )
+    st.page_link(
+        "app_pages/generative_ai.py",
+        label="Central AI Intelligence",
+        icon=":material/chat:",
+        width="stretch",
+    )
+    st.caption("GROWTH")
+    st.page_link(
+        "app_pages/research_strategy.py",
+        label="Research & strategy",
+        icon=":material/search:",
+        width="stretch",
+    )
+    st.page_link(
+        "app_pages/creative_intelligence.py",
+        label="Creative Intelligence",
+        icon=":material/campaign:",
+        width="stretch",
+    )
+    st.caption("OPERATIONS")
+    st.page_link(
+        "app_pages/business_automation.py",
+        label="Business Automation",
+        icon=":material/smart_toy:",
+        width="stretch",
+    )
+    st.divider()
+    st.caption("CURRENT DATASET")
+    st.caption(st.session_state.get("active_source", "Sample sales data"))
+    st.divider()
     st.warning(
-        "Prototype: do not upload sensitive customer or financial data.",
+        "Prototype build. Do not upload sensitive customer or financial data.",
         icon=":material/lock:",
     )
-    st.caption("Version 1.0 · Streamlit prototype")
+    st.caption("Version 1.0 · Streamlit")
 
-st.title(page.title, icon=page.icon)
 page.run()
